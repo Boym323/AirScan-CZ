@@ -10,7 +10,7 @@ fi
 DEST="$UPSTREAM/App/apps/airscancz"
 mkdir -p "$DEST" "$ROOT/dist"
 rm -f "$ROOT/dist/AirScanCZ.app"
-cp "$ROOT"/airscancz/{airscancz_app.c,scan_core.h,app.ld,build.sh} "$DEST/"
+cp "$ROOT"/airscancz/{airscancz_app.c,scan_core.h,gain_profile.h,app.ld,build.sh} "$DEST/"
 if command -v arm-none-eabi-gcc >/dev/null; then
   bash "$DEST/build.sh"
   cp "$DEST/AirScanCZ.app" "$ROOT/dist/"

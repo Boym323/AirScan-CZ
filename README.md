@@ -1,4 +1,4 @@
-# AirScan CZ 0.1.0
+# AirScan CZ 0.2.0
 
 Experimentální RX-only aplikace pro Quansheng UV-K1 a F4HWN Fusion 7.0.0, ABI 1 / API 4. **Nepoužívejte neověřenou binárku.**
 
@@ -6,7 +6,7 @@ Experimentální RX-only aplikace pro Quansheng UV-K1 a F4HWN Fusion 7.0.0, ABI 
 - Prvních 32 unikátních leteckých nosných frekvencí z paměti (118 až méně než 137 MHz).
 - AM profil převzatý z aktuálního VFO. Před spuštěním vypněte dual watch a TX.
 - RSSI práh -95 dBm, dvě potvrzující měření, hystereze 4 dB, doběh 500 ms, maximální automatické setrvání 15 s.
-- MENU: HOLD/SCAN, navigace: kanál, 1/3: práh, 2: statistiky, EXIT: návrat.
+- MENU: HOLD/SCAN, navigace: kanál, 1/3: práh, 2: statistiky, 4: RF profil 0–3, EXIT: návrat.
 - Žádné volání TX API ani změny uložených kanálů. Přímé ladění RX a obnovení VFO ještě vyžaduje ověření na zařízení.
 
 ## Sestavení
@@ -15,8 +15,8 @@ Experimentální RX-only aplikace pro Quansheng UV-K1 a F4HWN Fusion 7.0.0, ABI 
 ## Testy
 `cc -std=c11 -Wall -Wextra -Werror tests/test_core.c -o /tmp/test_core && /tmp/test_core`
 
-## Anti-Overload (plán)
-Viz docs/anti-overload.md. RSSI detekce sama neodstraní přebuzení RF. Změny zisku zatím nejsou implementovány.
+## Anti-Overload (experiment)
+Klávesa 4 cyklí mezi původním AGC (0) a třemi pevnými profily zisku (1–3). Profily vycházejí z FoxHunt v7.0.0; jejich účinek v AM nebyl ověřen na stanici. RSSI není kompenzováno podle zisku, proto se při změně profilu resetují statistiky. Práh RSSI se nastavuje ručně. Automatický režim zatím není implementován. Viz docs/anti-overload.md.
 
 ## Další kroky
 ARM build, kontrola ABI, test na stanici, výběr scan listu, USB export, Raspberry Pi dashboard.

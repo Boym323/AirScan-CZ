@@ -12,7 +12,7 @@ static inline bool air_frequency(uint32_t f) { return f >= AIR_MIN && f < AIR_EN
 typedef struct { uint32_t f; uint16_t hits; int16_t peak; bool blocked; char name[11]; } channel_t;
 typedef struct { uint32_t start, last_high; uint8_t confirm; bool active; } detect_t;
 enum { DET_NONE, DET_START, DET_END, DET_TIMEOUT };
-static inline uint8_t detect_sample(detect_t *d, channel_t *c, int16_t r, int16_t threshold, uint32_t now) {
+static inline uint8_t detect_sample(detect_t *d, channel_t *c, int16_t r, int16_t threshold, uint32_t now, bool auto_scan) {
     if (r < threshold-HYST_DB) c->blocked=false;
     if (!d->active) {
         if (c->blocked || r < threshold) { d->confirm=0; return DET_NONE; }
@@ -25,7 +25,7 @@ static inline uint8_t detect_sample(detect_t *d, channel_t *c, int16_t r, int16_
     if (r >= threshold-HYST_DB) d->last_high=now;
     if (r > c->peak) c->peak=r;
     if (now-d->last_high >= HANG_MS) { d->active=false; d->confirm=0; return DET_END; }
-    if (now-d->start >= MAX_DWELL_MS) { d->active=false; d->confirm=0; c->blocked=true; return DET_TIMEOUT; }
+    if (auto_scan && now-d->start >= MAX_DWELL_MS) { d->active=false; d->confirm=0; c->blocked=true; return DET_TIMEOUT; }
     return DET_NONE;
 }
 #endif
