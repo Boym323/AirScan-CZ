@@ -1,6 +1,6 @@
 # Roadmapa AirScan CZ
 
-Stav k 5. 12. 2026: experimentální RX-only overlay pro Quansheng UV-K1, F4HWN Fusion 7.0.0, ABI 1/API 4. Main 0.1.0; rozpracovaná 0.2.0 v PR #3. Žádné stabilní vydání. CI původního head prošlo; nový head musí projít znovu.
+Stav vývojového kandidáta 1.0.0-rc.1: RX-only overlay pro Quansheng UV-K1, F4HWN Fusion 7.0.0, ABI 1/API 4. Softwarový rozsah kandidáta: scan listy, priorita, diagnostika a volitelný USB export. HW akceptace, licence a stabilní vydání zůstávají otevřené. Viz acceptance.md.
 
 ## 0.2 – stabilizace a ruční RF profily
 - Hostitelské regresní testy a ARM build na přesně připnutém SDK, limit 4096 B.

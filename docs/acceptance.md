@@ -1,0 +1,12 @@
+# Kandidát 1.0.0-rc.1 – instalace a akceptace
+Podporovaný cíl: Quansheng UV-K1, F4HWN Fusion 7.0.0 s overlay ABI 1/API 4 a BEAM2, přesný SDK commit f6f34cbc3e10dd688f8348cc7f4300a859064621. USB export volitelný, pouze pokud firmware poskytuje serial API. Jiné kombinace neověřeny.
+
+1. Z CI stáhnout ZIP kandidáta, rozbalit a ověřit SHA256SUMS (Linux sha256sum -c SHA256SUMS, macOS shasum -a 256 -c SHA256SUMS). Zapsat commit, CI ID a hash .app.
+2. Zálohovat konfiguraci, paměti a dosavadní aplikaci. Pouze v kontrolovaném testu nahrát .app prostřednictvím Apps v UV Studio; neprovádět změnu firmware. Nastavit AM VFO v leteckém pásmu, vypnout dual watch a zakázat TX.
+3. Provést HW-01 až HW-12 z protokolu 0.2 znovu nad finálním kandidátem: start, paměti, scan, EXIT/VFO, HOLD, SQL, RF profily, obnovení RF, AM audio, účinek rušení, porovnání pamětí, nepřítomnost nežádoucího TX. Nepoužívat PTT; podle možností nezávislé RF měření.
+4. HW-13: scan listy 0–24, EVERY, deduplikace, prázdný seznam a zrušení načítání EXIT. HW-14: priorita 7, žádné přerušování aktivního signálu, pravidelné ostatní kanály. HW-15: diagnostika 2, porovnání měřeného hop ms s nezávislým časem, průchod celé skupiny a krátké přijímané signály. HW-16: volitelný USB export 0 s/bez hosta, Y/!, validní CSV, obnovit USB/Viewer po EXIT. HW-17: opakovaný start/EXIT, dlouhodobý provoz, dostupná RAM/stack a rollback.
+5. Rollback: EXIT, v UV Studio Apps odstranit kandidáta nebo nahradit známou předchozí verzí, ověřit původní konfiguraci a RX. Pokud aplikace blokuje spuštění, upstream umožňuje potlačit automatický restart přidržením klávesy při zapnutí; postup ověřit na konkrétní verzi. Nepoužívat neověřenou binárku jako návratový bod.
+6. Gate: CI zelené, HW povinné PASS, doložená kompatibilita a identita artefaktu, vyjasněná licence. Pokud HW-10 neprokáže přínos RF profilů, musí se jejich rozsah znovu posoudit; nepovažovat za účinný Anti-Overload. USB je volitelný, ale pokud je prezentován jako podporovaný, musí projít HW-16. Automatická změna zisku odložena do měření. Bez těchto podmínek žádné stabilní vydání.
+
+## Licence a původ
+Upstream SDK je označeno Apache-2.0; hodnoty RF vycházejí z FoxHunt, odkazy v anti-overload.md. Vlastní licence projektu nebyla dosud výslovně schválena vlastníkem. Před publikací stabilní verze rozhodnout o licenci a doplnit odpovídající texty/oznámení. Upstream SDK se při sestavení stahuje z připnutého commitu, není zde kopírováno.

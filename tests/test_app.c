@@ -10,7 +10,12 @@ static unsigned writes, reads, audio_on, retunes, key_i, freq_n;
 static uint32_t clock_ms, freq_log[128];
 static int scenario;
 static bool audio;
+static unsigned serial_calls, serial_writes, page_blits;
+static char payload[64];
 static void nop(void){}
+static void page(uint8_t p){assert(p==8);page_blits++;}
+static uint8_t serial_ctl(uint8_t port,uint32_t baud){assert(port==APP_SERIAL_USB && baud==0);serial_calls++;return scenario==11?APP_SERIAL_OK:(APP_SERIAL_OK|APP_SERIAL_HOST);}
+static bool serial_write(uint8_t port,const void *data,uint16_t len){assert(port==APP_SERIAL_USB && len<sizeof(payload));memcpy(payload,data,len);payload[len]=0;serial_writes++;return scenario!=12;}
 static void print(const char *v,uint8_t a,uint8_t b,uint8_t l){(void)v;(void)a;(void)b;(void)l;}
 static void draw(uint32_t f,uint8_t x,uint8_t y){(void)f;(void)x;(void)y;}
 static char *append(char *b,int32_t v){return b+sprintf(b,"%ld",(long)v);}
@@ -36,7 +41,7 @@ static int mr(uint8_t op,uint16_t i,void *out){
     assert(op==APP_MR_READ);reads++;
     if(scenario==1 || i>=5)return APP_MR_INVALID;
     static const uint32_t f[]={11810000u,11810000u,13700000u,12010500u,11799999u};
-    app_mr_channel_t *m=out;memset(m,0,sizeof(*m));m->rx_frequency=f[i];strcpy(m->name,"TEST");
+    app_mr_channel_t *m=out;memset(m,0,sizeof(*m));m->rx_frequency=scenario==9?11810000u+10000u*i:f[i];strcpy(m->name,"TEST");
     if(scenario==6){if(i==0 || i==1)return 1;if(i==3)return APP_MR_EVERY;}
     return 1;
 }
@@ -50,6 +55,8 @@ static uint8_t key(void){
     if(n<APP_MR_COUNT)return APP_KEY_INVALID;
     n-=APP_MR_COUNT;
     if(scenario==4)return n>=15?APP_KEY_EXIT:APP_KEY_INVALID;
+    if(scenario==9){if(n==0)return APP_KEY_7;return n>=30?APP_KEY_EXIT:APP_KEY_INVALID;}
+    if(scenario>=10 && scenario<=13){if(n==3)return APP_KEY_0;return n>=7?APP_KEY_EXIT:APP_KEY_INVALID;}
     if(scenario==7){
         if(n==0)return APP_KEY_6; /* wrap 0 -> 24, which is empty */
         if(n==1027)return APP_KEY_UP; /* ignored while empty */
@@ -79,6 +86,8 @@ int main(int argc,char **argv){
        .rssi_dbm=rssi,.rx_freq=rx,.beam_get=beam,.mr=mr,.nav_dir=nav};
     /* No TX or persistent-write callbacks: an accidental call fails this test. */
     if(scenario==5)a.api_level=3;
+    if(scenario>=10 && scenario<=12){a.serial_ctl=serial_ctl;a.serial_write=serial_write;a.blit_page=page;}
+    if(scenario==14)a.bk_write=NULL;
     app_main(&a);
     assert(!audio);
     assert(regs[0x13]==0xa3be && regs[0x7e]==0x3567 && regs[0x38]==lo && regs[0x39]==hi);
@@ -87,6 +96,8 @@ int main(int argc,char **argv){
     else if(scenario==6){assert(reads==4*APP_MR_COUNT && retunes>=5 && audio_on==0);assert(freq_log[0]==11810000u);assert(freq_log[1]==11810000u);assert(freq_log[2]==12010500u);assert(freq_log[3]==11810000u);assert(freq_log[freq_n-1]==rx());}
     else if(scenario==7){assert(reads==3*APP_MR_COUNT && retunes==3 && audio_on==0);assert(freq_log[0]==11810000u && freq_log[1]==11810000u && freq_log[2]==rx());}
     else if(scenario==8){assert(reads==APP_MR_COUNT+4 && retunes==2 && audio_on==0);assert(freq_log[0]==11810000u && freq_log[1]==rx());}
+    else if(scenario==9){assert(freq_n>=7);assert(freq_log[0]==11810000u && freq_log[1]==11820000u && freq_log[2]==11810000u && freq_log[3]==11830000u && freq_log[4]==11810000u && freq_log[5]==11840000u);}
+    else if(scenario>=10 && scenario<=13){assert(audio_on==0 && freq_log[freq_n-1]==rx());if(scenario==13){assert(!serial_calls && !serial_writes && !page_blits);}else{assert(serial_calls==1 && page_blits>0);if(scenario==11)assert(!serial_writes);else{assert(serial_writes==1 && !strcmp(payload,"AIRSCAN1,2,1,80,0,0,0\n"));}}}
     else {assert(writes==0 && retunes==0 && audio_on==0);assert(reads==(scenario==1?APP_MR_COUNT:0));}
     printf("PASS integration scenario %d; reads=%u writes=%u retunes=%u elapsed_ms=%lu\n",scenario,reads,writes,retunes,(unsigned long)clock_ms);
     return 0;
