@@ -51,7 +51,7 @@ static bool load_channels(void){
         app_mr_channel_t m;
         int list=api->mr(APP_MR_READ,j,&m);
         if(list<0 || !air_frequency(m.rx_frequency))continue;
-        if(s.list && list!=s.list && list!=APP_MR_EVERY)continue;
+        if(s.list && list!=s.list && list!=(int)APP_MR_EVERY)continue;
         bool duplicate=false;
         for(uint8_t k=0;k<s.n;k++)if(s.c[k].f==m.rx_frequency){duplicate=true;break;}
         if(duplicate)continue;
