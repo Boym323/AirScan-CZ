@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 – experimentální scan listy
+- Čtecí filtrování pamětí podle scan listu API 4, klávesy 5/6, seznam 0 = všechny paměti.
+- Podpora kanálů EVERY, bezpečné prázdné seznamy, indikace překročení kapacity.
+- Host integrační testy nad připnutým SDK včetně přechodů seznamů a návratu do původního VFO.
+- Fyzická akceptace odložena; rychlost skenování a RF automatika beze změny.
+
 ## 0.2.0 – experimentální Anti-Overload
 - Ruční A/B volba původního AGC a tří RF profilů z upstream FoxHunt v7.0.0.
 - Uložení a obnovení REG13 a konfiguračních bitů REG7E; bez zápisů do TX registrů.

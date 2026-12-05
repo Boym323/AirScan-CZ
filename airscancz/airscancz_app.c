@@ -6,17 +6,17 @@ static struct {
     const app_api_t *a;
     channel_t c[MAX_CHANNELS];
     detect_t d;
-    uint8_t n, i, samples, last_key, gain;
+    uint8_t n, i, samples, last_key, gain, list;
     uint16_t base13, base7e;
     int16_t threshold, r;
     bool hold, overflow, stats;
 } s;
 static void line(const char *p, uint8_t n) { s.a->print_normal(p,0,127,n); }
 static void msg(const char *p) {
-    s.a->display_clear(); line("AIRSCAN CZ 0.2",0); line(p,2); line("EXIT = quit",5); s.a->blit_full();
+    s.a->display_clear(); line("AIRSCAN CZ 0.3",0); line(p,2); line("EXIT = quit",5); s.a->blit_full();
     while(s.a->get_key()!=APP_KEY_EXIT){s.a->backlight_update();s.a->delay_ms(30);}
 }
-static void number(char *b,const char *prefix,int32_t v){while(*prefix)*b++=*prefix++; *s.a->append_i32(b,v)=0;}
+static char *number(char *b,const char *prefix,int32_t v){while(*prefix)*b++=*prefix++; b=s.a->append_i32(b,v);*b=0;return b;}
 static void mute(void){s.a->audio_path(false);s.a->set_af(APP_AF_MUTE);}
 static void apply_gain(void){
     mute();
@@ -42,15 +42,38 @@ static void next(int dir){
     if(dir<0)s.i=s.i? s.i-1:s.n-1; else if(++s.i>=s.n)s.i=0;
     tune();
 }
+/* APP_MR_READ reports the assigned list; APP_MR_EVERY belongs to every list. */
+static bool load_channels(void){
+    const app_api_t *api=s.a;
+    s.n=0;s.i=0;s.overflow=false;
+    for(uint16_t j=0;j<APP_MR_COUNT;j++){
+        if(api->get_key()==APP_KEY_EXIT)return false;
+        app_mr_channel_t m;
+        int list=api->mr(APP_MR_READ,j,&m);
+        if(list<0 || !air_frequency(m.rx_frequency))continue;
+        if(s.list && list!=s.list && list!=APP_MR_EVERY)continue;
+        bool duplicate=false;
+        for(uint8_t k=0;k<s.n;k++)if(s.c[k].f==m.rx_frequency){duplicate=true;break;}
+        if(duplicate)continue;
+        if(s.n==MAX_CHANNELS){s.overflow=true;break;}
+        channel_t *c=&s.c[s.n++];c->f=m.rx_frequency;c->peak=-160;c->hits=0;c->blocked=false;
+        for(uint8_t k=0;k<10;k++) c->name[k]=m.name[k];
+        c->name[10]=0;
+    }
+    return true;
+}
 static void screen(void){
     char b[24]; channel_t *c=&s.c[s.i];
     s.a->display_clear();
     s.a->print_bold(s.hold?"AIRSCAN HOLD":"AIRSCAN CZ",0,127,0);
+    if(s.n){
     line(c->name,1);
     s.a->draw_frequency(c->f,0,2);
     if(s.stats){number(b,"Hits: ",c->hits);line(b,4);if(c->hits){number(b,"Peak dBm: ",c->peak);line(b,5);}else line("Peak: --",5);}
     else {if(s.r!=-160){number(b,"RSSI dBm: ",s.r);line(b,4);}else line("RSSI: --",4);number(b,"SQL dBm: ",s.threshold);line(b,5);}
-    number(b,"Gain 4: ",s.gain);line(b,6);
+    }else line("No AIR memories",2);
+    char *end=number(b,"G4: ",s.gain);end=number(end," L: ",s.list);
+    if(s.overflow){*end++='+';*end=0;}line(b,6);
     s.a->blit_full();
 }
 __attribute__((section(".text.entry"),used))
@@ -61,18 +84,7 @@ void app_main(const app_api_t *api){
     app_beam_channel_t v;
     api->beam_get(&v);
     if(!air_frequency(v.rx_frequency) || v.modulation!=1 || !air_frequency(api->rx_freq())){msg("Set AIR VFO AM");return;}
-    for(uint16_t j=0;j<APP_MR_COUNT;j++){
-        if(api->get_key()==APP_KEY_EXIT)return;
-        app_mr_channel_t m;
-        if(api->mr(APP_MR_READ,j,&m)<0 || !air_frequency(m.rx_frequency))continue;
-        bool duplicate=false;
-        for(uint8_t k=0;k<s.n;k++)if(s.c[k].f==m.rx_frequency){duplicate=true;break;}
-        if(duplicate)continue;
-        if(s.n==MAX_CHANNELS){s.overflow=true;break;}
-        channel_t *c=&s.c[s.n++];c->f=m.rx_frequency;c->peak=-160;
-        for(uint8_t k=0;k<10;k++) c->name[k]=m.name[k];
-        c->name[10]=0;
-    }
+    if(!load_channels())return;
     if(!s.n){msg("No AIR memories");return;}
     uint16_t lo=api->bk_read(0x38),hi=api->bk_read(0x39);
     s.base13=api->bk_read(APP_BK_REG_13);s.base7e=api->bk_read(0x7E);
@@ -83,7 +95,7 @@ void app_main(const app_api_t *api){
         if(k==APP_KEY_EXIT)break;
         if(k!=s.last_key){
             int dir=api->nav_dir(k);
-            if(dir)next(dir);
+            if(dir && s.n)next(dir);
             else if(k==APP_KEY_MENU){s.hold=!s.hold;if(!s.hold)resume_auto(&s.d,api->ticks_ms());}
             else if(k==APP_KEY_1 && s.threshold>-125)s.threshold-=2;
             else if(k==APP_KEY_3 && s.threshold<-55)s.threshold+=2;
@@ -93,16 +105,27 @@ void app_main(const app_api_t *api){
                 apply_gain();
                 /* Reported RSSI is not gain compensated; never mix profile statistics. */
                 for(uint8_t j=0;j<s.n;j++){s.c[j].hits=0;s.c[j].peak=-160;s.c[j].blocked=false;}
-                tune();
+                if(s.n)tune();
+            }
+            else if(k==APP_KEY_5 || k==APP_KEY_6){
+                mute();
+                if(k==APP_KEY_5)s.list=s.list==APP_MR_LISTS?0:s.list+1;
+                else s.list=s.list?s.list-1:APP_MR_LISTS;
+                if(!load_channels())break;
+                s.d.active=false;s.d.confirm=0;s.samples=0;s.r=-160;
+                if(s.n)tune();
             }
             draw=api->ticks_ms()-200;
         }
         s.last_key=k;
-        s.r=api->rssi_dbm();uint32_t now=api->ticks_ms();
+        uint32_t now=api->ticks_ms();
+        if(s.n){
+        s.r=api->rssi_dbm();
         uint8_t event=detect_sample(&s.d,&s.c[s.i],s.r,s.threshold,now,!s.hold);
         if(event==DET_START){api->set_af(APP_AF_FM) /* UV-K1 AM uses REG31 demod + FM AF path */;api->audio_path(true);}
         else if(event==DET_END || event==DET_TIMEOUT){mute();s.samples=0;if(!s.hold)next(1);}
         else if(!s.d.active && !s.d.confirm && !s.hold && ++s.samples>=3)next(1);
+        }
         if(now-draw>=200){screen();draw=now;}
         api->backlight_update();api->delay_ms(20);
     }

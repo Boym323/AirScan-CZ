@@ -37,18 +37,26 @@ static int mr(uint8_t op,uint16_t i,void *out){
     if(scenario==1 || i>=5)return APP_MR_INVALID;
     static const uint32_t f[]={11810000u,11810000u,13700000u,12010500u,11799999u};
     app_mr_channel_t *m=out;memset(m,0,sizeof(*m));m->rx_frequency=f[i];strcpy(m->name,"TEST");
+    if(scenario==6){if(i==0 || i==1)return 1;if(i==3)return APP_MR_EVERY;}
     return 1;
 }
 static int8_t nav(uint8_t k){return k==APP_KEY_UP?1:k==APP_KEY_DOWN?-1:0;}
 static uint8_t key(void){
     unsigned n=key_i++;
-    assert(n<1200);
+    assert(n<5000);
     if(scenario==1)return n>=APP_MR_COUNT?APP_KEY_EXIT:APP_KEY_INVALID;
     if(scenario==2)return APP_KEY_EXIT;
     if(scenario==3)return n==0?APP_KEY_EXIT:APP_KEY_INVALID;
     if(n<APP_MR_COUNT)return APP_KEY_INVALID;
     n-=APP_MR_COUNT;
     if(scenario==4)return n>=15?APP_KEY_EXIT:APP_KEY_INVALID;
+    if(scenario==6){
+        /* Each 5/6 reload polls 1024 keys; mock releases key during load. */
+        if(n==0 || n==1026)return APP_KEY_5;
+        if(n==2052)return APP_KEY_6;
+        if(n==3077)return APP_KEY_EXIT;
+        return APP_KEY_INVALID;
+    }
     static const uint8_t keys[]={APP_KEY_INVALID,APP_KEY_INVALID,APP_KEY_MENU,APP_KEY_INVALID,APP_KEY_UP,APP_KEY_INVALID,APP_KEY_4,APP_KEY_INVALID,APP_KEY_1,APP_KEY_INVALID,APP_KEY_3,APP_KEY_INVALID,APP_KEY_2,APP_KEY_INVALID,APP_KEY_EXIT};
     return n<sizeof(keys)?keys[n]:APP_KEY_EXIT;
 }
@@ -68,6 +76,7 @@ int main(int argc,char **argv){
     assert(regs[0x13]==0xa3be && regs[0x7e]==0x3567 && regs[0x38]==lo && regs[0x39]==hi);
     if(scenario==0){assert(reads==APP_MR_COUNT && audio_on>0 && retunes>=4);assert(freq_log[0]==11810000u);assert(freq_log[1]==12010500u);assert(freq_log[freq_n-1]==rx());}
     else if(scenario==4){assert(reads==APP_MR_COUNT && audio_on==0 && retunes>=4);for(unsigned i=0;i+1<freq_n;i++)assert(freq_log[i]==11810000u||freq_log[i]==12010500u);}
+    else if(scenario==6){assert(reads==4*APP_MR_COUNT && retunes>=5 && audio_on==0);assert(freq_log[0]==11810000u);assert(freq_log[1]==11810000u);assert(freq_log[2]==12010500u);assert(freq_log[3]==11810000u);assert(freq_log[freq_n-1]==rx());}
     else {assert(writes==0 && retunes==0 && audio_on==0);assert(reads==(scenario==1?APP_MR_COUNT:0));}
     printf("PASS integration scenario %d; reads=%u writes=%u retunes=%u elapsed_ms=%lu\n",scenario,reads,writes,retunes,(unsigned long)clock_ms);
     return 0;

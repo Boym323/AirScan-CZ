@@ -1,12 +1,12 @@
-# AirScan CZ 0.2.0
+# AirScan CZ 0.3.0 – experimentální vývojový kandidát
 
 Experimentální RX-only aplikace pro Quansheng UV-K1 a F4HWN Fusion 7.0.0, ABI 1 / API 4. **Nepoužívejte neověřenou binárku.**
 
 ## Funkce
-- Prvních 32 unikátních leteckých nosných frekvencí z paměti (118 až méně než 137 MHz).
+- Prvních 32 unikátních leteckých nosných frekvencí z paměti (118 až méně než 137 MHz) pro vybraný scan list. Klávesy 5/6 mění seznam 0–24 (0 = všechny paměti; kanály označené „every“ patří do každého seznamu). Prázdný seznam zůstane bezpečně ztlumený; 5/6 vybere jiný seznam. Znak + označuje překročení limitu 32. Seznam se neukládá do firmware.
 - AM profil převzatý z aktuálního VFO. Před spuštěním vypněte dual watch a TX.
 - RSSI práh -95 dBm, dvě potvrzující měření, hystereze 4 dB, doběh 500 ms, maximální automatické setrvání 15 s.
-- MENU: HOLD/SCAN, navigace: kanál, 1/3: práh, 2: statistiky, 4: RF profil 0–3, EXIT: návrat. HOLD umožní poslech i kanálu blokovaného automatickým timeoutem; návrat do SCAN začíná nový interval setrvání.
+- MENU: HOLD/SCAN, navigace: kanál, 1/3: práh, 2: statistiky, 4: RF profil 0–3, 5/6: scan list, EXIT: návrat. HOLD umožní poslech i kanálu blokovaného automatickým timeoutem; návrat do SCAN začíná nový interval setrvání.
 - Žádné volání TX API ani změny uložených kanálů. Přímé ladění RX a obnovení VFO ještě vyžaduje ověření na zařízení.
 
 ## Sestavení

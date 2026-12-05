@@ -12,5 +12,5 @@ rm -f AirScanCZ.app airscancz.elf airscancz.bin
 "$OBJCOPY" -O binary airscancz.elf airscancz.bin
 bytes=$(wc -c < airscancz.bin)
 (( bytes > 0 && bytes <= 4096 ))
-python3 ../pack_app.py airscancz.bin AirScanCZ.app --name 'AirScan CZ' --ver '0.2.0' --api-min 4 --vma 0x20000280 --shortcut none --require beam2
+python3 ../pack_app.py airscancz.bin AirScanCZ.app --name 'AirScan CZ' --ver '0.3.0' --api-min 4 --vma 0x20000280 --shortcut none --require beam2
 printf 'Overlay binary: %s bytes\n' "$bytes"
