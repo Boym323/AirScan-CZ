@@ -9,7 +9,7 @@ Experimentální RX-only aplikace pro Quansheng UV-K1 a F4HWN Fusion 7.0.0, ABI 
 - MENU: HOLD/SCAN, navigace: kanál, 1/3: práh, 2: statistiky, 4: RF profil 0–3, 5/6: scan list, EXIT: návrat. HOLD umožní poslech i kanálu blokovaného automatickým timeoutem; návrat do SCAN začíná nový interval setrvání.
 - 7: označit/zrušit aktuální prioritní kanál; vloží jeho kontrolu mezi běžné kanály, nepřeruší aktivní příjem. Volba se resetuje po změně seznamu a EXIT.
 - 2: cyklus RSSI / statistiky kanálu / diagnostika (počet automatických přeladění, poslední interval v ms; zahrnuje čekání na signál, nejde o kalibrovanou dobu syntézy).
-- 0: jednorázový volitelný USB export agregovaných čítačů. USB port přebírá overlay do EXIT, Live Viewer nebude během tohoto režimu dostupný. Y = odesláno, ! = nedostupné/selhalo. Viz [USB export](docs/usb-export.md).
+- 0: jednorázový volitelný USB export agregovaných čítačů. USB port přebírá overlay do EXIT, Live Viewer nebude během tohoto režimu dostupný; EXIT proveďte fyzickým tlačítkem na rádiu. Y = odesláno, ! = nedostupné/selhalo. Viz [USB export](docs/usb-export.md).
 - Žádné volání TX API ani změny uložených kanálů. Přímé ladění RX a obnovení VFO ještě vyžaduje ověření na zařízení.
 
 ## Sestavení

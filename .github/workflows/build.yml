@@ -16,7 +16,7 @@ jobs:
       - name: Test full overlay with mocked pinned SDK
         run: |
           cc -m32 -std=c11 -Wall -Wextra -Werror -I upstream/App/apps tests/test_app.c upstream/App/apps/airscancz/airscancz_app.c -o /tmp/test_app
-          for scenario in $(seq 0 14); do /tmp/test_app "$scenario"; done
+          for scenario in $(seq 0 17); do /tmp/test_app "$scenario"; done
       - name: Test offline dashboard
         run: python3 -m unittest discover -s tests -p 'test_dashboard.py'
       - name: Verify repeat build and checksum
@@ -24,7 +24,7 @@ jobs:
           cp dist/AirScanCZ.app /tmp/AirScanCZ.first.app
           bash build.sh
           cmp /tmp/AirScanCZ.first.app dist/AirScanCZ.app
-          (cd dist && sha256sum AirScanCZ.app > SHA256SUMS)
+          (cd dist && sha256sum AirScanCZ.app > SHA256SUMS && sha256sum -c SHA256SUMS && cat SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
           name: AirScanCZ-1.0.0-rc.1
