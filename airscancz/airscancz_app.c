@@ -110,7 +110,7 @@ void app_main(const app_api_t *api){
             else if(k==APP_KEY_5 || k==APP_KEY_6){
                 mute();
                 if(k==APP_KEY_5)s.list=s.list==APP_MR_LISTS?0:s.list+1;
-                else s.list=s.list?s.list-1:APP_MR_LISTS;
+                else s.list=s.list?(uint8_t)(s.list-1u):(uint8_t)APP_MR_LISTS;
                 if(!load_channels())break;
                 s.d.active=false;s.d.confirm=0;s.samples=0;s.r=-160;
                 if(s.n)tune();
