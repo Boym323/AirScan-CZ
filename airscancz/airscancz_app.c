@@ -84,7 +84,7 @@ void app_main(const app_api_t *api){
         if(k!=s.last_key){
             int dir=api->nav_dir(k);
             if(dir)next(dir);
-            else if(k==APP_KEY_MENU){s.hold=!s.hold;}
+            else if(k==APP_KEY_MENU){s.hold=!s.hold;if(!s.hold)resume_auto(&s.d,api->ticks_ms());}
             else if(k==APP_KEY_1 && s.threshold>-125)s.threshold-=2;
             else if(k==APP_KEY_3 && s.threshold<-55)s.threshold+=2;
             else if(k==APP_KEY_2)s.stats=!s.stats;

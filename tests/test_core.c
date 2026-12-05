@@ -22,6 +22,19 @@ int main(void){
     c.hits=UINT16_MAX;d=(detect_t){0};detect_sample(&d,&c,-80,-95,0,true);detect_sample(&d,&c,-80,-95,20,true);assert(c.hits==UINT16_MAX);
     d=(detect_t){.active=true,.start=0,.last_high=15000};c.blocked=false;
     assert(detect_sample(&d,&c,-80,-95,16000,false)==DET_NONE && d.active && !c.blocked);
+    /* A timed-out channel remains excluded from AUTO, but HOLD can listen. */
+    c=(channel_t){.peak=-160,.blocked=true};d=(detect_t){0};
+    assert(detect_sample(&d,&c,-80,-95,0,true)==DET_NONE && d.confirm==0);
+    assert(detect_sample(&d,&c,-80,-95,20,false)==DET_NONE);
+    assert(detect_sample(&d,&c,-80,-95,40,false)==DET_START && c.blocked);
+    assert(detect_sample(&d,&c,-80,-95,20000,false)==DET_NONE && d.active);
+    resume_auto(&d,20000);
+    assert(detect_sample(&d,&c,-80,-95,34999,true)==DET_NONE);
+    assert(detect_sample(&d,&c,-80,-95,35000,true)==DET_TIMEOUT && c.blocked);
+    assert(detect_sample(&d,&c,-110,-95,35020,true)==DET_NONE && !c.blocked);
+    d=(detect_t){.active=true,.start=100,.last_high=UINT32_MAX-10};
+    resume_auto(&d,UINT32_MAX-10);
+    assert(detect_sample(&d,&c,-80,-95,10,true)==DET_NONE && d.active);
     assert(gain_reg13(0xA3BE,0)==0xA3BE);
     assert(gain_reg13(0xA3BE,1)==0xA3D9);
     assert(gain_reg13(0xA3BE,2)==0xA379);
