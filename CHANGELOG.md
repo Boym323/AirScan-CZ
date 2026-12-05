@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.1 – kandidát
+- Volitelná priorita mezi běžnými kanály, bez přerušení aktivního příjmu.
+- Diagnostika intervalů přeladění a agregovaný jednorázový USB export; offline HTML přehled pro Raspberry Pi/PC.
+- Kontroly povinných API callbacků, rozšířená simulace, kontrola shodného opakovaného buildu a SHA-256.
+- Fyzická akceptace dosud neprovedena, automatika zisku záměrně není součástí kandidáta.
+
 ## 0.3.0 – experimentální scan listy
 - Čtecí filtrování pamětí podle scan listu API 4, klávesy 5/6, seznam 0 = všechny paměti.
 - Podpora kanálů EVERY, bezpečné prázdné seznamy, indikace překročení kapacity.

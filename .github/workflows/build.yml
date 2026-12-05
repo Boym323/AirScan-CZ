@@ -16,9 +16,19 @@ jobs:
       - name: Test full overlay with mocked pinned SDK
         run: |
           cc -m32 -std=c11 -Wall -Wextra -Werror -I upstream/App/apps tests/test_app.c upstream/App/apps/airscancz/airscancz_app.c -o /tmp/test_app
-          for scenario in 0 1 2 3 4 5 6 7 8; do /tmp/test_app "$scenario"; done
+          for scenario in $(seq 0 17); do /tmp/test_app "$scenario"; done
+      - name: Test offline dashboard
+        run: python3 -m unittest discover -s tests -p 'test_dashboard.py'
+      - name: Verify repeat build and checksum
+        run: |
+          cp dist/AirScanCZ.app /tmp/AirScanCZ.first.app
+          bash build.sh
+          cmp /tmp/AirScanCZ.first.app dist/AirScanCZ.app
+          (cd dist && sha256sum AirScanCZ.app > SHA256SUMS && sha256sum -c SHA256SUMS && cat SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: AirScanCZ-experimental
-          path: dist/AirScanCZ.app
+          name: AirScanCZ-1.0.0-rc.1
+          path: |
+            dist/AirScanCZ.app
+            dist/SHA256SUMS
           if-no-files-found: error
