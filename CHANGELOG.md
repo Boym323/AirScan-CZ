@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 – experimentální Anti-Overload
+- Ruční A/B volba původního AGC a tří RF profilů z upstream FoxHunt v7.0.0.
+- Uložení a obnovení REG13 a konfiguračních bitů REG7E; bez zápisů do TX registrů.
+- Oprava AM AF cesty podle radio.c UV-K1 a režimu HOLD (bez automatického timeoutu).
+- Statistika se resetuje při změně zisku; RSSI není gain-kompenzováno.
+- Doplňkové testy masek, obnovení a HOLD; blokace z AUTO se v HOLD neuplatní, po návratu do AUTO nový interval setrvání.
+- Připnutí upstream commitu a odmítnutí změněných sledovaných souborů; kontrola nového CI a fyzický test zůstávají podmínkou akceptace.
+- Automatická regulace zůstává odložena do získání měření.
+
 ## 0.1.0 – experimentální zdrojový prototyp
 - Import unikátních leteckých pamětí přes API 4.
 - RX skener, nastavitelný práh, ochrana proti dlouhému signálu, statistiky, HOLD.
